@@ -8,8 +8,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 OFFICIAL_PACKAGES=(
   base-devel git curl wget jq unzip zip rsync
-  zsh neovim alacritty fastfetch btop
-  eza bat fzf ripgrep fd zoxide yazi
+  zsh neovim alacritty ghostty zellij
+  fastfetch btop eza bat fzf ripgrep fd zoxide yazi imv evince
   wl-clipboard xdg-user-dirs
   python cmake gcc make pkgconf
   libreoffice-fresh hunspell-en_us hyphen-en mythes-en poppler-data
@@ -18,6 +18,7 @@ OFFICIAL_PACKAGES=(
   flatpak ufw
   github-cli lazygit
   mise
+  ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
 )
 
 AUR_PACKAGES=(

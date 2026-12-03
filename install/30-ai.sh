@@ -50,6 +50,11 @@ deploy_gga() {
   local src="$REPO_ROOT/config/gga"
   [ -d "$src" ] || return 0
   link_path "$src" "$CONFIG_DIR/gga"
+  if [ -d "$src/lib" ]; then
+    mkdir -p "$REAL_HOME/.local/share/gga"
+    link_path "$src/lib" "$REAL_HOME/.local/share/gga/lib"
+    ok "linked gga libraries"
+  fi
   ok "linked gga config"
   has_cmd gga || warn "gga binary not found in PATH"
 }
