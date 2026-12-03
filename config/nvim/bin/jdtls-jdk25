@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run jdtls with JDK 25 (required by this JDT LS build) without changing the
+# project's JDK. Projects keep their own JDK via Gradle import / runtimes.
+export JAVA_HOME="$HOME/.local/share/mise/installs/java/25"
+exec "$HOME/.local/share/nvim/mason/bin/jdtls" "$@"

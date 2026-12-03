@@ -129,6 +129,9 @@ return {
     opts = {
       notifier = {},
       image = {},
+      bigfile = {
+        size = 10 * 1024 * 1024,
+      },
       picker = {
         exclude = {
           ".git",

@@ -34,6 +34,8 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.linting.eslint" },
 
     -- Language support plugins
+    { import = "lazyvim.plugins.extras.lang.angular" }, -- imports lang.typescript (vtsls + js-debug)
+    { import = "lazyvim.plugins.extras.lang.java" }, -- nvim-jdtls + java-debug + java-test (Lombok included)
     { import = "lazyvim.plugins.extras.lang.json" },
     { import = "lazyvim.plugins.extras.lang.markdown" },
 
@@ -45,8 +47,6 @@ require("lazy").setup({
     -- Utility plugins
     { import = "lazyvim.plugins.extras.util.mini-hipatterns" },
 
-    -- AI plugins
-    { import = "lazyvim.plugins.extras.ai.copilot" },
     -- import/override with your plugins
     { import = "plugins" },
   },
