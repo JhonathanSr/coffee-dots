@@ -46,3 +46,5 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 - **L13** (decision): removed `alacritty` and `github-cli` from Coffee-Dots. The terminal is Omarchy's Ghostty; no `gh` usage. Remaining personal extras: `zsh`, fonts, native apps, mise tools, AI tooling and services.
 - **L14** (user, verbatim): "creo que las letras y eso dejemoselo a omarchy"
 - **L15** (decision): removed `ttf-opensans` and the conditional `ttf-jetbrains-mono-nerd` check. Omarchy owns fonts and UI typography.
+- **L16** (user, verbatim): "listo con eso quedo contento omite la matriz de obsidian y quedemos con lo que tenemos hasta aca"
+- **L17** (decision): installation matrix removed from the repo and Obsidian; branch frozen with the current scope.
