@@ -8,7 +8,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 OFFICIAL_PACKAGES=(
   base-devel git curl wget jq unzip zip rsync
-  zsh neovim alacritty ghostty zellij
+  zsh neovim alacritty zellij
   fastfetch btop eza bat fzf ripgrep fd zoxide yazi imv evince
   wl-clipboard xdg-user-dirs
   python cmake gcc make pkgconf
@@ -17,8 +17,7 @@ OFFICIAL_PACKAGES=(
   networkmanager bluez bluez-utils
   flatpak ufw
   github-cli lazygit
-  mise
-  ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
+  noto-fonts noto-fonts-emoji
 )
 
 AUR_PACKAGES=(
@@ -45,6 +44,12 @@ install_official() {
   else
     sudo pacman -Syu --noconfirm
     sudo pacman -S --needed --noconfirm "${OFFICIAL_PACKAGES[@]}"
+  fi
+  # Omarchy installs ttf-jetbrains-mono-nerd-basic. Installing the full
+  # ttf-jetbrains-mono-nerd package on top can conflict, so only add it when
+  # no Nerd Font variant is present.
+  if ! fc-list 2>/dev/null | grep -qi 'JetBrainsMono Nerd'; then
+    sudo pacman -S --needed --noconfirm ttf-jetbrains-mono-nerd
   fi
   ok "Official packages installed"
 }

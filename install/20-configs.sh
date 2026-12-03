@@ -22,6 +22,11 @@ SKIP_TOP=(
   ghostty
 )
 
+# Omarchy already ships and themes these configs; do not replace them.
+if is_omarchy; then
+  SKIP_TOP+=(alacritty btop git)
+fi
+
 is_skipped() {
   local name="$1" skip
   for skip in "${SKIP_TOP[@]}"; do
@@ -49,6 +54,17 @@ install_zap() {
   step "Installing zap"
   as_user bash -c 'zsh <(curl -s https://raw.githubusercontent.com/zap-zsh/zap/master/install.zsh) --keep'
   ok "zap installed"
+}
+
+ensure_zsh_login_shell() {
+  local zsh_path current
+  zsh_path="$(command -v zsh || true)"
+  [ -n "$zsh_path" ] || return 0
+  current="$(getent passwd "$REAL_USER" | cut -d: -f7)"
+  if [ "$current" != "$zsh_path" ]; then
+    sudo chsh -s "$zsh_path" "$REAL_USER"
+    ok "Login shell set to zsh (takes effect on next login)"
+  fi
 }
 
 deploy_config_dirs() {
@@ -127,6 +143,7 @@ step "Configs"
 ensure_user_dirs
 setup_zdotdir
 install_zap
+ensure_zsh_login_shell
 deploy_config_dirs
 deploy_binfiles
 deploy_desktop_entries

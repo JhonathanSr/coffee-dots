@@ -7,7 +7,20 @@ set -euo pipefail
 # shellcheck source=install/lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
+ensure_mise() {
+  has_cmd mise && return 0
+  warn "mise not found; installing mise-bin"
+  if has_cmd yay; then
+    as_user yay -S --needed --noconfirm mise-bin
+  elif has_cmd paru; then
+    as_user paru -S --needed --noconfirm mise-bin
+  else
+    sudo pacman -S --needed --noconfirm mise
+  fi
+}
+
 install_mise_tools() {
+  ensure_mise
   if ! has_cmd mise; then
     warn "mise not found; skipping runtime installation"
     return 0
@@ -36,6 +49,9 @@ deploy_opencode() {
   [ -d "$src" ] || { warn "No config/opencode yet; skipping"; return 0; }
   local target="$CONFIG_DIR/opencode"
   mkdir -p "$target"
+  if is_omarchy && [ -e "$target/opencode.json" ]; then
+    warn "Omarchy ships an opencode config; Coffee-Dots overrides it (backup kept)"
+  fi
   local name
   for name in opencode.json AGENTS.md tui.jsonc cli.json .gentle-ai-default-agent.json skills commands plugins bin; do
     [ -e "$src/$name" ] || continue
@@ -62,6 +78,10 @@ deploy_gga() {
 }
 
 deploy_herdr() {
+  if is_omarchy; then
+    ok "Omarchy owns herdr; keeping its config"
+    return 0
+  fi
   local src="$REPO_ROOT/config/herdr/config.toml"
   [ -f "$src" ] || return 0
   link_path "$src" "$CONFIG_DIR/herdr/config.toml"
@@ -72,6 +92,10 @@ deploy_herdr() {
 check_ai_binaries() {
   local bin
   for bin in engram herdr gga; do
+    if [ "$bin" = "herdr" ] && is_omarchy; then
+      ok "herdr provided by Omarchy"
+      continue
+    fi
     if has_cmd "$bin"; then
       ok "$bin available"
     else
