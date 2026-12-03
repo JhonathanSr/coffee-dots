@@ -24,7 +24,6 @@ check_path "$CONFIG_DIR/systemd/user/pipewire-watchdog.timer" "watchdog timer un
 
 check_cmd nvim "Neovim"
 check_cmd mise "mise"
-check_cmd flatpak "Flatpak"
 check_cmd zsh "Zsh"
 
 if has_cmd systemctl && [ -d "/run/user/$(id -u "$REAL_USER")" ]; then

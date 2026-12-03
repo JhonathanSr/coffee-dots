@@ -1,40 +1,33 @@
 #!/usr/bin/env bash
-# Package installation: official repos, AUR, Flatpak.
-# Runtimes (mise/npm) are installed later, after configs are deployed.
+# Package installation: official repos and AUR.
+# Omarchy already provides the desktop and most CLI tools. Entries that Omarchy
+# installs are no-ops thanks to `--needed`; the lists below are only the
+# personal layer that Coffee-Dots adds on top.
 
 set -euo pipefail
 # shellcheck source=install/lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
+# Personal tools and native apps. Omarchy already ships the desktop, Neovim,
+# herdr, mise-bin, Node, Docker, LibreOffice, Noto, JetBrainsMono NF basic.
 OFFICIAL_PACKAGES=(
-  base-devel git curl wget jq unzip zip rsync
-  zsh neovim alacritty zellij
-  fastfetch btop eza bat fzf ripgrep fd zoxide yazi imv evince
-  wl-clipboard xdg-user-dirs
-  python cmake gcc make pkgconf
-  libreoffice-fresh hunspell-en_us hyphen-en mythes-en poppler-data
-  pipewire pipewire-pulse wireplumber pavucontrol
-  networkmanager bluez bluez-utils
-  flatpak ufw
-  github-cli lazygit
-  noto-fonts noto-fonts-emoji
-)
-
-AUR_PACKAGES=(
+  zsh
+  alacritty
+  github-cli
+  intellij-idea-oss
+  spotify-launcher
+  dbeaver
+  chromium
   ttf-opensans
 )
 
-FLATPAK_APPS=(
-  app.zen_browser.zen
-  com.bitwarden.desktop
-  com.getpostman.Postman
-  com.github.IsmaelMartinez.teams_for_linux
-  com.jetbrains.IntelliJ-IDEA-Community
-  com.spotify.Client
-  com.visualstudio.code
-  io.dbeaver.DBeaverCommunity
-  md.obsidian.Obsidian
-  org.chromium.Chromium
+# Apps that are only in the AUR.
+AUR_PACKAGES=(
+  zen-browser-bin
+  bitwarden-bin
+  postman-bin
+  teams-for-linux-bin
+  visual-studio-code-bin
 )
 
 install_official() {
@@ -46,8 +39,7 @@ install_official() {
     sudo pacman -S --needed --noconfirm "${OFFICIAL_PACKAGES[@]}"
   fi
   # Omarchy installs ttf-jetbrains-mono-nerd-basic. Installing the full
-  # ttf-jetbrains-mono-nerd package on top can conflict, so only add it when
-  # no Nerd Font variant is present.
+  # package on top can conflict, so only add it when no Nerd Font is present.
   if ! fc-list 2>/dev/null | grep -qi 'JetBrainsMono Nerd'; then
     sudo pacman -S --needed --noconfirm ttf-jetbrains-mono-nerd
   fi
@@ -81,13 +73,6 @@ install_aur() {
   done
 }
 
-install_flatpaks() {
-  sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-  sudo flatpak install -y flathub "${FLATPAK_APPS[@]}"
-  ok "Flatpak apps installed"
-}
-
 step "Packages"
 install_official
 install_aur
-install_flatpaks

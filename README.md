@@ -43,7 +43,7 @@ bash install.sh --only packages,configs
 Modules:
 
 - `00-preflight` — Arch/Omarchy detection, base directories.
-- `10-packages` — pacman, AUR, Flatpak.
+- `10-packages` — pacman and AUR (native apps, no Flatpak).
 - `20-configs` — symlink `config/` into `~/.config`, install `binfiles/`,
   desktop entries, systemd user units and autostart entries, with backups.
 - `30-ai` — mise runtimes, global npm, opencode/gga/herdr configs.
