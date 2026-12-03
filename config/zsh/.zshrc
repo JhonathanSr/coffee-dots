@@ -1,4 +1,4 @@
-#!/bin/zs#!/bin/zsh
+#!/bin/zsh
 
 # ==============================================================================
 # SCRIPT: Zsh Configuration (Fusion Zap + Coffee-Dots)
@@ -14,16 +14,23 @@
 [[ $- != *i* ]] && return
 
 # --- 1. Entorno, Variables Globales e Historial ---
-export VISUAL="code --wait"
+if command -v code >/dev/null 2>&1; then
+  export VISUAL="code --wait"
+else
+  export VISUAL="nvim"
+fi
 export EDITOR="nvim"
-export BROWSER="zen-browser"
+if command -v zen >/dev/null 2>&1; then
+  export BROWSER="zen"
+elif command -v zen-browser >/dev/null 2>&1; then
+  export BROWSER="zen-browser"
+else
+  export BROWSER="xdg-open"
+fi
 export HISTORY_IGNORE="(ls|cd|pwd|exit|sudo reboot|history|cd -|cd ..)"
 export BAT_THEME="base16"
-export PATH=$HOME/.config/coffee:$PATH
-export PATH=$HOME/.config/rofi/scripts:$PATH
-
-# Optimización para Radeon RX 6600 XT (RDNA 2)
-export HSA_OVERRIDE_GFX_VERSION=10.3.0
+[ -d "$HOME/.config/coffee" ] && export PATH="$HOME/.config/coffee:$PATH"
+[ -d "$HOME/.config/rofi/scripts" ] && export PATH="$HOME/.config/rofi/scripts:$PATH"
 
 # Extensión del PATH local del usuario
 [[ -d "$HOME/.local/bin" ]] && PATH="$HOME/.local/bin:$PATH"
@@ -103,8 +110,8 @@ PS1='%B%F{blue}%f%b  %B%F{magenta}%n%f%b $(dir_icon)  %B%F{red}%~%f%b${vcs_in
 alias cat="bat --theme=base16"
 alias ls='eza --icons=always --color=always -a'
 alias ll='eza --icons=always --color=always -la'
-alias tf='cd ~/Work/Repositorio/Frontend/'
-alias tb='cd ~/Work/Repositorio/Backend/'
+alias tf='cd ~/Work/Repositorios/Frontend/'
+alias tb='cd ~/Work/Repositorios/Backend/'
 
 alias -s md="bat"
 alias -s js="$EDITOR"
@@ -127,8 +134,9 @@ function y() {
 }
 
 # --- 7. Inicialización de Herramientas de Dev ---
-eval "$(zoxide init zsh --cmd j)"
-eval "$(mise activate zsh)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh --cmd j)"
+command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+[ -d "$HOME/.opencode/bin" ] && PATH="$HOME/.opencode/bin:$PATH"
 
 # --- 8. Comportamiento del Teclado y Mapeo del Historial ---
 bindkey -e  
@@ -143,4 +151,4 @@ bindkey -M emacs '^P' history-substring-search-up
 bindkey -M emacs '^N' history-substring-search-down
 
 # --- Lanzamiento ---
-fastfetch
+command -v fastfetch >/dev/null 2>&1 && fastfetch

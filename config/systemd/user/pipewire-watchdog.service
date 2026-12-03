@@ -1,0 +1,6 @@
+[Unit]
+Description=PipeWire graph watchdog (restart audio when the graph stops scheduling)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/pipewire-watchdog

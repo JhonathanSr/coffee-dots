@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# PipeWire graph watchdog.
+#
+# Detects the failure mode where PipeWire's scheduling engine stops running
+# (typically after a USB audio device disappears and re-enumerates): every
+# stream stays "suspended", the sink never leaves SUSPENDED and no audio plays
+# until the daemons are restarted.
+#
+# Detection is a 200 ms silent playback probe. A healthy graph finishes it in
+# well under a second; a wedged graph never finishes it. Two consecutive
+# failures trigger a restart, with a cooldown to avoid restart loops.
+
+set -uo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/pipewire-watchdog"
+FAIL_FILE="$STATE_DIR/failures"
+LAST_RESTART_FILE="$STATE_DIR/last-restart"
+
+MAX_FAILURES=2
+PROBE_TIMEOUT=8
+RESTART_COOLDOWN=600   # seconds
+
+log() { logger -t pipewire-watchdog -- "$*"; }
+
+mkdir -p "$STATE_DIR"
+
+# Never act when there is no audio output at all (no device to test against).
+if ! pactl list short sinks 2>/dev/null | grep -q .; then
+    exit 0
+fi
+
+probe() {
+    head -c 38400 /dev/zero \
+        | timeout "$PROBE_TIMEOUT" pw-cat --playback --raw \
+              --rate 48000 --channels 2 --format s16 -
+}
+
+if probe >/dev/null 2>&1; then
+    rm -f "$FAIL_FILE"
+    exit 0
+fi
+
+fail_count=0
+if [[ -r "$FAIL_FILE" ]]; then
+    read -r fail_count < "$FAIL_FILE" || fail_count=0
+fi
+[[ "$fail_count" =~ ^[0-9]+$ ]] || fail_count=0
+fail_count=$((fail_count + 1))
+printf '%s\n' "$fail_count" > "$FAIL_FILE"
+
+if (( fail_count < MAX_FAILURES )); then
+    log "probe failed ($fail_count/$MAX_FAILURES), waiting for confirmation"
+    exit 0
+fi
+
+now=$(date +%s)
+last=0
+if [[ -r "$LAST_RESTART_FILE" ]]; then
+    read -r last < "$LAST_RESTART_FILE" || last=0
+fi
+[[ "$last" =~ ^[0-9]+$ ]] || last=0
+
+if (( now - last < RESTART_COOLDOWN )); then
+    log "still wedged but inside cooldown ($((now - last))s); not restarting"
+    exit 0
+fi
+
+printf '%s\n' "$now" > "$LAST_RESTART_FILE"
+log "PipeWire graph wedged ($fail_count consecutive failures); restarting audio daemons"
+
+if ! systemctl --user restart pipewire.service pipewire-pulse.service; then
+    log "failed to restart pipewire services"
+    exit 1
+fi
+
+sleep 2
+if probe >/dev/null 2>&1; then
+    log "audio recovered after restart"
+    rm -f "$FAIL_FILE"
+else
+    log "still no working audio graph after restart"
+fi

@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OBSIDIAN_VAULT="${OBSIDIAN_VAULT:-$HOME/Datos/Obsidian}"
+ENGRAM_DB="${ENGRAM_DB:-$HOME/.engram/engram.db}"
+DAYS=1
+JSON_MODE=false
+
+usage() { echo "Uso: engram-obsidian-export [--days N] [--json]"; exit 0; }
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --help|-h) usage ;;
+    --days) DAYS="$2"; shift 2 ;;
+    --json) JSON_MODE=true; shift ;;
+    *) usage ;;
+  esac
+done
+
+TMPDIR=$(mktemp -d)
+trap 'rm -rf "$TMPDIR"' EXIT
+
+# ─── Templates locales ───────────────────────────────────
+ADR_TPL="$OBSIDIAN_VAULT/Plantillas/Registro de Decisiones de Arquitectura (ADR).md"
+TIL_TPL="$OBSIDIAN_VAULT/Plantillas/Snippets de Código con Explicación (Code TIL).md"
+
+[[ -f "$ADR_TPL" && -f "$TIL_TPL" ]] || { echo "ERROR: templates no encontrados en $OBSIDIAN_VAULT/Plantillas/"; exit 1; }
+
+SINCE=$(python3 -c "from datetime import datetime, timedelta; d = datetime.now() - timedelta(days=$DAYS); print(d.strftime('%Y-%m-%d %H:%M:%S'))")
+echo "→ Buscando memories desde $SINCE..."
+
+sqlite3 -json "$ENGRAM_DB" "
+  SELECT id, type, title, content, topic_key, created_at
+  FROM observations
+  WHERE created_at >= '$SINCE' AND deleted_at IS NULL
+    AND type IN ('architecture','decision','pattern','discovery','bugfix')
+  ORDER BY created_at ASC
+" > "$TMPDIR/memories.json"
+
+COUNT=$(python3 -c "import json; print(len(json.load(open('$TMPDIR/memories.json'))))")
+[[ "$COUNT" -eq 0 ]] && { echo "✓ Sin novedades para exportar"; exit 0; }
+echo "→ $COUNT memories encontradas"
+
+# ─── Generar manifest ────────────────────────────────────
+export TMPDIR ADR_TPL TIL_TPL OBSIDIAN_VAULT
+python3 - << 'PYEOF' > "$TMPDIR/manifest.json"
+import json, re, os
+
+td = os.environ['TMPDIR']
+
+with open(os.environ['ADR_TPL']) as f: adr_tpl = f.read().strip()
+with open(os.environ['TIL_TPL']) as f: til_tpl = f.read().strip()
+with open(f'{td}/memories.json') as f: rows = json.load(f)
+
+manifest = []
+
+for r in rows:
+    title = r['title']
+    content = r.get('content', '') or ''
+    otype = r['type']
+    topic = r.get('topic_key', '') or ''
+    created = (r.get('created_at') or '')[:10]
+
+    slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
+    combined = f'{title} {content}'.lower()
+
+    def parse_field(pattern):
+        m = re.search(pattern, content, re.DOTALL)
+        return m.group(1).strip() if m else ''
+
+    what = parse_field(r'\*\*What\*\*:\s*(.*?)(?:\n\*\*|\Z)')
+    why  = parse_field(r'\*\*Why\*\*:\s*(.*?)(?:\n\*\*|\Z)')
+    where = parse_field(r'\*\*Where\*\*:\s*(.*?)(?:\n\*\*|\Z)')
+    learned = parse_field(r'\*\*Learned\*\*:\s*(.*?)(?:\n\*\*|\Z)')
+
+    if otype in ('architecture', 'decision'):
+        if any(w in combined for w in ['frontend','react','vue','angular','css','ui','component']):
+            cat = 'Frontend'
+        elif any(w in combined for w in ['backend','api','rest','service','server','db','database']):
+            cat = 'Backend'
+        else:
+            cat = 'Infra'
+
+        r = adr_tpl
+        r = r.replace('{{title}}', title)
+        r = r.replace('{{date}}', created)
+        r = re.sub(r'🟢 Propuesto \| 🟡 Aceptado \| 🔴 Superado', '🟡 Aceptado', r)
+        r = r.replace('*Describe el problema técnico o de negocio que estamos resolviendo.*', what + (f'\n\n{why}' if why else ''))
+        r = r.replace('*Elegimos la Opción X porque...*', why if why else 'Decisión documentada')
+        r = r.replace('**Positivas:** (Ej: Mayor escalabilidad).', f'**Positivas:** {learned}' if learned else '')
+        r = r.replace('**Negativas:** (Ej: Mayor complejidad de despliegue).', '')
+        refs = ''
+        if topic: refs += f'- [[{topic}]]\n'
+        if where: refs += f'- `{where}`\n'
+        r = r.replace('[[Link a documentación técnica]]', refs.strip() if refs else '*Sin referencias*')
+        r = r.replace('1. **Opción A:** (Ej: Microservicios) - Pros/Contras.\n2. **Opción B:** (Ej: Monolito modular) - Pros/Contras.', '')
+
+        manifest.append({'type': 'ADR', 'path': f'ADR/{cat}/{created}-{slug}.md', 'content': r})
+
+    else:
+        if any(w in combined for w in ['sql','oracle','postgres','mysql','query','plsql','database']):
+            lang = 'SQL'
+        elif any(w in combined for w in ['java','spring','kotlin','jvm','maven']):
+            lang = 'Java'
+        else:
+            lang = 'Typescript'
+
+        r = til_tpl
+        r = r.replace('{{title}}', title)
+        r = re.sub(r'#react #node #go', f'#{lang.lower()}', r)
+        r = r.replace('**Concepto:**', f'**Concepto:** {what if what else title}')
+        r = r.replace('// Inserta el snippet aquí', what if what else title)
+        if learned: r += f'\n\n## 📝 Explicación\n{learned}\n'
+        if where: r += f'\n**Fuente:** {where}\n'
+
+        manifest.append({'type': 'TIL', 'path': f'TIL/{lang}/{created}-{slug}.md', 'content': r})
+
+print(json.dumps(manifest))
+PYEOF
+
+# ─── Modo JSON: solo imprimir manifest a stdout ────────
+if [[ "$JSON_MODE" == "true" ]]; then
+  cat "$TMPDIR/manifest.json"
+  exit 0
+fi
+
+# ─── Escribir archivos directo a FS ──────────────────────
+echo "→ Exportando a $OBSIDIAN_VAULT..."
+
+python3 -c "
+import json, os
+
+vault = os.environ['OBSIDIAN_VAULT']
+created = 0
+skipped = 0
+
+with open('$TMPDIR/manifest.json') as f:
+    manifest = json.load(f)
+
+for entry in manifest:
+    abspath = os.path.join(vault, entry['path'])
+    os.makedirs(os.path.dirname(abspath), exist_ok=True)
+
+    if os.path.exists(abspath):
+        print(f'SKIP|{entry[\"path\"]}')
+        skipped += 1
+        continue
+
+    with open(abspath, 'w') as f:
+        f.write(entry['content'].lstrip('\n'))
+    print(f'OK|{entry[\"path\"]}')
+    created += 1
+
+print(f'DONE|{created}|{skipped}')
+" > "$TMPDIR/result.txt"
+
+while IFS='|' read -r status path rest; do
+  case "$status" in
+    OK)   echo "  ✅ $path" ;;
+    SKIP) echo "  ⏭️  $path" ;;
+    DONE) echo "→ Hecho: $path creados, $rest saltados" ;;
+  esac
+done < "$TMPDIR/result.txt"

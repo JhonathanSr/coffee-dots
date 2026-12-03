@@ -1,0 +1,5 @@
+onboarding = false
+
+[theme]
+name = "kanagawa"
+auto_switch = false

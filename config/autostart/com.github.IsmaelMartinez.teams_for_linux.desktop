@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Teams for Linux
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=teams-for-linux --file-forwarding com.github.IsmaelMartinez.teams_for_linux @@u %U @@
+Terminal=false
+Type=Application
+Icon=com.github.IsmaelMartinez.teams_for_linux
+StartupWMClass=com.github.IsmaelMartinez.teams_for_linux
+Comment=Unofficial Microsoft Teams client for Linux using Electron. It uses the Web App and wraps it as a standalone application using Electron.
+MimeType=x-scheme-handler/msteams;x-scheme-handler/web+msteams;
+Categories=Chat;Network;Office;
+X-Desktop-File-Install-Version=0.29
+X-Flatpak-RenamedFrom=teams-for-linux.desktop;
+X-Flatpak=com.github.IsmaelMartinez.teams_for_linux

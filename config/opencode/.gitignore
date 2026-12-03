@@ -1,0 +1,6 @@
+service.json
+.jira-token
+.env
+*.bak
+*.log
+node_modules/

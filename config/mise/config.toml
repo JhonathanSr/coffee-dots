@@ -1,0 +1,7 @@
+[tools]
+fd = "10.5.2"
+go = "latest"
+java = "21"
+node = "latest"
+python = "3.11"
+ripgrep = "16.0.0"
