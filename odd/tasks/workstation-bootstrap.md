@@ -44,3 +44,5 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 - **L11** (decision): Flatpak removed. Native apps: official `chromium`, `dbeaver`, `intellij-idea-oss`, `spotify-launcher`, `github-cli`, `alacritty`, `zsh`, `ttf-opensans`; AUR `zen-browser-bin`, `bitwarden-bin`, `postman-bin`, `teams-for-linux-bin`, `visual-studio-code-bin`. The rest of the previous pacman list was Omarchy-provided and was removed.
 - **L12** (user, verbatim): "creo que no son necearios ya que omarchy trae ghostty y no se para que usariamos la cli"
 - **L13** (decision): removed `alacritty` and `github-cli` from Coffee-Dots. The terminal is Omarchy's Ghostty; no `gh` usage. Remaining personal extras: `zsh`, fonts, native apps, mise tools, AI tooling and services.
+- **L14** (user, verbatim): "creo que las letras y eso dejemoselo a omarchy"
+- **L15** (decision): removed `ttf-opensans` and the conditional `ttf-jetbrains-mono-nerd` check. Omarchy owns fonts and UI typography.

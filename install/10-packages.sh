@@ -9,14 +9,13 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 # Personal tools and native apps. Omarchy already ships the desktop, Neovim,
-# herdr, mise-bin, Node, Docker, LibreOffice, Noto, JetBrainsMono NF basic.
+# herdr, mise-bin, Node, Docker, LibreOffice and all fonts.
 OFFICIAL_PACKAGES=(
   zsh
   intellij-idea-oss
   spotify-launcher
   dbeaver
   chromium
-  ttf-opensans
 )
 
 # Apps that are only in the AUR.
@@ -36,11 +35,8 @@ install_official() {
     sudo pacman -Syu --noconfirm
     sudo pacman -S --needed --noconfirm "${OFFICIAL_PACKAGES[@]}"
   fi
-  # Omarchy installs ttf-jetbrains-mono-nerd-basic. Installing the full
-  # package on top can conflict, so only add it when no Nerd Font is present.
-  if ! fc-list 2>/dev/null | grep -qi 'JetBrainsMono Nerd'; then
-    sudo pacman -S --needed --noconfirm ttf-jetbrains-mono-nerd
-  fi
+  # Fonts are owned by Omarchy (Noto + JetBrainsMono NF). Coffee-Dots does not
+  # install or override them.
   ok "Official packages installed"
 }
 

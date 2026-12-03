@@ -58,6 +58,7 @@ Cada línea indica la fuente (`pacman`, `AUR`, `mise`, `npm`, `binfile`, `symlin
 - [ ] `localsend`, `google-chrome` — Omarchy
 - [ ] `noto-fonts`, `noto-fonts-cjk-vf`, `noto-fonts-emoji` — Omarchy
 - [ ] `ttf-jetbrains-mono-nerd-basic` — Omarchy
+- [ ] fonts and UI typography — Omarchy (Coffee-Dots does not install or override fonts)
 - [ ] `ufw` — Omarchy
 
 ### Configs owned by Omarchy (no se pisan)
@@ -94,10 +95,6 @@ Cada línea indica la fuente (`pacman`, `AUR`, `mise`, `npm`, `binfile`, `symlin
 - [x] `postman-bin` — Postman — AUR
 - [x] `teams-for-linux-bin` — Teams — AUR
 - [x] `visual-studio-code-bin` — VS Code — AUR
-
-### Extras: fuentes
-- [x] `ttf-opensans` — fuente UI — pacman
-- [x] `ttf-jetbrains-mono-nerd` — solo si no hay Nerd Font — pacman
 
 ### Extras: npm
 - [x] `@colbymchenry/codegraph` — CodeGraph MCP/index — npm
