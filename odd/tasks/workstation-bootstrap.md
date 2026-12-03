@@ -14,6 +14,7 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 - **S6** — The script detects Omarchy and applies the personal desktop layer (Kanagawa theme, fonts, keybinds, terminal) through Omarchy tooling where possible. It must not blindly overwrite Omarchy's Hyprland/Waybar core.
 - **S7** — Secrets are never committed: Jira and Obsidian tokens are referenced through environment variables (`{env:...}`), with a documented `.env.example`. Existing plaintext tokens are not copied.
 - **S8** — Verification: a `verify` module checks packages, symlinks, Neovim health, MCP configuration, and services, and prints a report.
+- **S9** — Omarchy layer separation: when Omarchy is present, Coffee-Dots must not reinstall Omarchy-provided packages (`pacman --needed`) and must not overwrite Omarchy-owned configs (`hypr`, `rofi`, `ghostty`, `alacritty`, `btop`, `git`, `herdr`, theme/keybinds). It installs only the personal layer.
 
 ## Tasks
 
@@ -37,3 +38,5 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 - **L5** (evidence): commits `0d7ae21` (installer), `661dd39` (nvim), `8706f1f` (configs), `2df9282` (gga/packages), `f2122c6` (fixes), `299fc49` (Omarchy safety). `bash -n` passes on all shell files; `zsh -n config/zsh/.zshrc` passes; `opencode.json` is valid JSON with no plaintext tokens.
 - **L6** (user, verbatim): "el tema se omite omarchy tiene sus propios temas, necesito una lista en obsidian que me muestre que se instala y conque se instala y un check de si entra o no"
 - **L7** (deliverable): installation matrix created in Obsidian as `Coffee-Dots-Bootstrap-Install-Matrix.md` and mirrored in `docs/install-matrix.md`; theme is explicitly omitted because Omarchy owns its themes.
+- **L8** (evidence): `omacom/omarchy` (branch `quattro`) installs Hyprland/Quickshell, `nvim` + `omarchy-nvim`, `herdr`, `mise-bin`, `nodejs`, Docker, UFW, LibreOffice, Noto fonts, JetBrainsMono NF basic, `yay`, and owns `config/{hypr,alacritty,btop,ghostty,git,herdr,opencode,starship.toml,tmux,wireplumber,xdg-desktop-portal}`. `mroboff/omarchy-on-cachyos` handles NVIDIA 580xx, uses `yay`, and keeps Fish as the default shell.
+- **L9** (decision): Coffee-Dots becomes a thin personal overlay: `pacman --needed` no-ops on Omarchy packages; Omarchy-owned configs are skipped; `mise` and `herdr` come from Omarchy; Flatpak Obsidian is skipped because Omarchy installs `obsidian`; theme/keybinds are Omarchy's. Coffee-Dots intentionally sets zsh as the login shell and overrides `~/.config/opencode` with a backup.
