@@ -54,3 +54,6 @@ Modules:
 Secrets are not committed. `config/opencode/.env.example` documents the
 required variables (`ATLASSIAN_API_TOKEN`, `OBSIDIAN_API_TOKEN`).
 
+See `docs/install-matrix.md` for the full source/check matrix
+(pacman, AUR, Flatpak, mise, npm, binfile, config, services, manual).
+

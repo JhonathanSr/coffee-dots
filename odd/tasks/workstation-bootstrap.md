@@ -36,3 +36,4 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 
 - **L5** (evidence): commits `0d7ae21` (installer), `661dd39` (nvim), `8706f1f` (configs), `2df9282` (gga/packages), `f2122c6` (fixes), `299fc49` (Omarchy safety). `bash -n` passes on all shell files; `zsh -n config/zsh/.zshrc` passes; `opencode.json` is valid JSON with no plaintext tokens.
 - **L6** (user, verbatim): "el tema se omite omarchy tiene sus propios temas, necesito una lista en obsidian que me muestre que se instala y conque se instala y un check de si entra o no"
+- **L7** (deliverable): installation matrix created in Obsidian as `Coffee-Dots-Bootstrap-Install-Matrix.md` and mirrored in `docs/install-matrix.md`; theme is explicitly omitted because Omarchy owns its themes.
