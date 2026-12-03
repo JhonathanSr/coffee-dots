@@ -25,7 +25,7 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 - [x] **T6** — Services: pipewire-watchdog, systemd user units, Teams autostart (S5).
 - [ ] **T7** — Omarchy integration: theme/fonts/keybinds/terminal (S6). Partial: detection and retro-82 assets; Kanagawa palette/keybinds remain manual.
 - [x] **T8** — Verification module and README/docs (S8).
-- [ ] **T9** — Split into reviewable commits and record evidence.
+- [x] **T9** — Split into reviewable commits and record evidence.
 
 ## Log
 
@@ -33,3 +33,5 @@ Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` opt
 - **L2** (evidence): current workstation audit and the Obsidian checklist `CachyOS-Omarchy-Migration-Checklist.md` are the source of the required app/config list.
 - **L3** (implementation): dynamic entrypoint with modules `00-preflight`, `10-packages`, `20-configs`, `30-ai`, `40-services`, `50-omarchy`, `90-verify`; backups, symlink/copy helpers, special handling for `systemd`/`autostart`/`opencode`/`herdr`.
 - **L4** (port): Neovim config replaced with the current LazyVim setup; opencode config copied with `{env:...}` secrets; gga, herdr, mise, Alacritty, pipewire-watchdog, systemd units and Teams autostart added; zsh fixed (shebang, paths, stale AMD env, `ZDOTDIR`).
+
+- **L5** (evidence): commits `0d7ae21` (installer), `661dd39` (nvim), `8706f1f` (configs), `2df9282` (gga/packages), `f2122c6` (fixes), `299fc49` (Omarchy safety). `bash -n` passes on all shell files; `zsh -n config/zsh/.zshrc` passes; `opencode.json` is valid JSON with no plaintext tokens.
