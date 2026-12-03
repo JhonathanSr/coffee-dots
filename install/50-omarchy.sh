@@ -28,5 +28,12 @@ if [ -d "$OMARCHY_CONFIG/themes" ] && [ -d "$REPO_ROOT/theme/retro-82" ]; then
   fi
 fi
 
+if [ -d "$REPO_ROOT/config/hypr/backgrounds" ]; then
+  mkdir -p "$OMARCHY_CONFIG/backgrounds"
+  cp -an "$REPO_ROOT/config/hypr/backgrounds/." "$OMARCHY_CONFIG/backgrounds/" 2>/dev/null || true
+  chown -R "$REAL_USER:$REAL_USER" "$OMARCHY_CONFIG/backgrounds" 2>/dev/null || true
+  ok "Wallpapers copied to Omarchy backgrounds"
+fi
+
 warn "Desktop personalization is manual: set the Kanagawa palette, fonts and keybinds from the Omarchy menu."
 warn "Reference: CachyOS + Omarchy checklist in Obsidian."

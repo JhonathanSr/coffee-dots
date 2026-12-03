@@ -16,6 +16,10 @@ SKIP_TOP=(
   autostart
   opencode
   herdr
+  # Omarchy owns the compositor, launcher and terminal configs.
+  hypr
+  rofi
+  ghostty
 )
 
 is_skipped() {
