@@ -38,7 +38,20 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     --help|-h)
-      sed -n '2,12p' "$0"
+      cat <<'EOF'
+Coffee-Dots workstation bootstrap
+
+Usage:
+  bash install.sh [options]
+
+Options:
+  --only <a,b,...>   Run only the named modules (without .sh)
+  --skip-upgrade     Do not run pacman -Syu in the packages module
+  --help             Show this help
+
+Modules: 00-preflight, 10-packages, 20-configs, 30-ai,
+         40-services, 50-omarchy, 90-verify
+EOF
       exit 0
       ;;
     *)
