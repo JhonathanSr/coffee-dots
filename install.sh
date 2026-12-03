@@ -1,57 +1,69 @@
 #!/usr/bin/env bash
+# Coffee-Dots workstation bootstrap
+# Deploys the personal setup on CachyOS + Omarchy.
+# Run from any clone path: bash install.sh
+# Options:
+#   --only <a,b,...>   Run only the named modules (without .sh)
+#   --skip-upgrade     Do not run `pacman -Syu` in the packages module
+#   --help             Show this help
 
-# ==============================================================================
-# SCRIPT: Coffee-Dots Installer Main
-# DESCRIPCIÓN: Script principal de orquestación para la instalación de dotfiles,
-#              configuración del sistema y despliegue de herramientas en Arch.
-# DEPENDENCIAS: bash, coreutils, paru/yay (AUR), sudo, mlocate (updatedb).
-# AUTOR: Jhonathan Ruiz (Coffee-Dots)
-# FECHA: 28/05/2026
-# ==============================================================================
+set -euo pipefail
 
-# Colores para mensajes
-CRE=$(tput setaf 1) # Red
-CYE=$(tput setaf 3) # Yellow
-CGR=$(tput setaf 2) # Green
-CBL=$(tput setaf 4) # Blue
-BLD=$(tput bold)    # Bold
-CNC=$(tput sgr0)    # Reset colors
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=install/lib/common.sh
+source "$SCRIPT_DIR/install/lib/common.sh"
 
-# --- Configuración de Entorno ---
-# Finaliza la ejecución si cualquier comando falla (Error Handling estricto).
-set -e
+MODULES=(
+  00-preflight
+  10-packages
+  20-configs
+  30-ai
+  40-services
+  50-omarchy
+  90-verify
+)
 
-# Rutas globales del repositorio
-PATH_INSTALL="$HOME/Projects/coffee-dots/install"
+ONLY=""
+SKIP_UPGRADE="0"
 
-# --- Manejo de Errores (Global Catch) ---
-catch_errors() {
-  echo -e "\n${CRE}${BLD}¡La instalación general de Coffee-Dots falló!${CNC}"
-  echo "Puedes reintentarlo ejecutando: bash $HOME/coffee-dots/install.sh"
-  echo "Si el error persiste, por favor repórtalo en: https://github.com/JhonathanSr/coffee-dots/issues"
-}
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --only)
+      [ "$#" -ge 2 ] || die "--only requires a value"
+      ONLY="$2"
+      shift 2
+      ;;
+    --skip-upgrade)
+      SKIP_UPGRADE="1"
+      shift
+      ;;
+    --help|-h)
+      sed -n '2,12p' "$0"
+      exit 0
+      ;;
+    *)
+      die "Unknown argument: $1"
+      ;;
+  esac
+done
 
-# Trap para capturar la señal ERR y ejecutar la función de aviso global.
-trap catch_errors ERR
+export COFFEE_SKIP_UPGRADE="$SKIP_UPGRADE"
 
-# --- Funciones de Interfaz Visual ---
-show_subtext() {
-  echo -e "${CYE}${BLD}$1${CNC}"
-  echo
-}
-# --- Fase 2: Instalación de Paquetes y Herramientas [2/5] ---
-show_subtext "Instalando paquetes oficiales y del AUR [2/5]"
-bash "$PATH_INSTALL/pacman.sh"
-#bash "$PATH_INSTALL/paru.sh"
-bash "$PATH_INSTALL/configs.sh"
-bash "$PATH_INSTALL/git.sh"
-bash "$PATH_INSTALL/firewall.sh"
+trap 'die "Bootstrap failed at line $LINENO. Fix the error and re-run."' ERR
 
-# Sincronización final de la indexación de archivos locales
-sudo updatedb
+printf '%s%s\n' "$BLD" "Coffee-Dots workstation bootstrap"
+printf '  repo:  %s\n' "$REPO_ROOT"
+printf '  user:  %s (%s)\n' "$REAL_USER" "$REAL_HOME"
+printf '  omarchy: %s\n' "$(is_omarchy && echo yes || echo no)"
 
-# --- Finalización ---
-echo -e "\n${CGR}${BLD}¡Disfruta tu café con Arch Linux y Coffee-Dots! ☕${CNC}\n"
+for mod in "${MODULES[@]}"; do
+  if [ -n "$ONLY" ]; then
+    case ",$ONLY," in
+      *",$mod,"*|*",${mod#*-},"*) ;;
+      *) continue ;;
+    esac
+  fi
+  module "$mod"
+done
 
-# Pausa de cortesía antes del reinicio necesario para aplicar cambios.
-sleep 2
+printf '\n%s✓ Bootstrap finished.%s\n' "$CGR" "$CNC"

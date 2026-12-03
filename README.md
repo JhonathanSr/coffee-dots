@@ -27,3 +27,30 @@ Note: The original base was licensed under MIT; all subsequent modifications and
 
     "Best served with a Ryzen 5600X and a fresh cup of Colombian coffee."
 
+## Workstation bootstrap
+
+`install.sh` deploys the full personal workstation on CachyOS + Omarchy. It
+resolves the repository root from its own location, so it works from any clone
+path.
+
+```bash
+bash install.sh                     # full run
+bash install.sh --skip-upgrade      # do not run pacman -Syu
+bash install.sh --only configs      # only deploy configs
+bash install.sh --only packages,configs
+```
+
+Modules:
+
+- `00-preflight` — Arch/Omarchy detection, base directories.
+- `10-packages` — pacman, AUR, Flatpak.
+- `20-configs` — symlink `config/` into `~/.config`, install `binfiles/`,
+  desktop entries, systemd user units and autostart entries, with backups.
+- `30-ai` — mise runtimes, global npm, opencode/gga/herdr configs.
+- `40-services` — `pipewire-watchdog` user timer.
+- `50-omarchy` — Omarchy detection and theme assets.
+- `90-verify` — post-install report.
+
+Secrets are not committed. `config/opencode/.env.example` documents the
+required variables (`ATLASSIAN_API_TOKEN`, `OBSIDIAN_API_TOKEN`).
+

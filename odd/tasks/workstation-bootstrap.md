@@ -1,0 +1,35 @@
+# Workstation bootstrap on CachyOS + Omarchy
+
+Branch: `feat/workstation-bootstrap`
+Delivery: work-unit commits on this branch; push/PR is a later human decision.
+Test runner: `bash -n` for shell syntax, `shellcheck` when available, `bats` optional.
+
+## Specs
+
+- **S1** — The script must run from any clone path. No hardcoded `~/Projects/coffee-dots` or `~/coffee-dots` paths. It resolves the repository root from its own location.
+- **S2** — One idempotent entrypoint installs the full personal setup on CachyOS + Omarchy: packages, configs, AI tooling, services, and desktop integration. Re-running it must not destroy existing files: every replaced file is backed up.
+- **S3** — Package installation covers the audited stack: pacman official packages, AUR packages (paru or yay), Flatpak apps, mise runtimes, global npm packages, and local binaries.
+- **S4** — Config deployment links the repository `config/` tree into `~/.config` and deploys home dotfiles. Directories that must not be replaced wholesale (`systemd`, `autostart`) are handled with per-file links or copies.
+- **S5** — The current workstation configs are ported into the repo: Neovim (LazyVim, 80 plugins, Java/Python/TS/Angular/DAP), Alacritty, Fastfetch, gga, herdr, pipewire-watchdog and its systemd user units, and the Teams autostart entry. The zsh config is fixed (shebang, `~/.config/zsh`, stale paths, stale AMD env).
+- **S6** — The script detects Omarchy and applies the personal desktop layer (Kanagawa theme, fonts, keybinds, terminal) through Omarchy tooling where possible. It must not blindly overwrite Omarchy's Hyprland/Waybar core.
+- **S7** — Secrets are never committed: Jira and Obsidian tokens are referenced through environment variables (`{env:...}`), with a documented `.env.example`. Existing plaintext tokens are not copied.
+- **S8** — Verification: a `verify` module checks packages, symlinks, Neovim health, MCP configuration, and services, and prints a report.
+
+## Tasks
+
+- [x] **T1** — Branch, common library, dynamic entrypoint skeleton (S1, S2).
+- [x] **T2** — Packages module: pacman, AUR, Flatpak, mise, npm, local binaries (S3).
+- [x] **T3** — Configs module: idempotent link/copy with backup, special handling for `systemd`/`autostart` (S2, S4).
+- [x] **T4** — Port Neovim config from the current workstation (S5).
+- [x] **T5** — Port AI tooling: sanitized opencode config, gga, herdr, secrets template (S5, S7).
+- [x] **T6** — Services: pipewire-watchdog, systemd user units, Teams autostart (S5).
+- [ ] **T7** — Omarchy integration: theme/fonts/keybinds/terminal (S6). Partial: detection and retro-82 assets; Kanagawa palette/keybinds remain manual.
+- [x] **T8** — Verification module and README/docs (S8).
+- [ ] **T9** — Split into reviewable commits and record evidence.
+
+## Log
+
+- **L1** (user, verbatim): "no, vamos a montar en una nueva rama de coffee-dots un script que nos monte toda la config nuestra ademas de ir pasando los archivos de config necesarios"
+- **L2** (evidence): current workstation audit and the Obsidian checklist `CachyOS-Omarchy-Migration-Checklist.md` are the source of the required app/config list.
+- **L3** (implementation): dynamic entrypoint with modules `00-preflight`, `10-packages`, `20-configs`, `30-ai`, `40-services`, `50-omarchy`, `90-verify`; backups, symlink/copy helpers, special handling for `systemd`/`autostart`/`opencode`/`herdr`.
+- **L4** (port): Neovim config replaced with the current LazyVim setup; opencode config copied with `{env:...}` secrets; gga, herdr, mise, Alacritty, pipewire-watchdog, systemd units and Teams autostart added; zsh fixed (shebang, paths, stale AMD env, `ZDOTDIR`).
