@@ -18,14 +18,16 @@ branch: feat/workstation-bootstrap
 - `[x]` = Coffee-Dots lo instala o despliega.
 - `[ ]` = Coffee-Dots **no** lo hace: lo trae Omarchy o es manual. Márcalo si quieres que Coffee-Dots lo fuerce.
 
-Cada línea indica la fuente (`pacman`, `AUR`, `Flatpak`, `mise`, `npm`, `binfile`, `symlink`, `systemd`, `manual`) y el módulo que lo maneja.
+Cada línea indica la fuente (`pacman`, `AUR`, `mise`, `npm`, `binfile`, `symlink`, `systemd`, `manual`) y el módulo que lo maneja.
+
+**Sin Flatpak.** Las apps van nativas por pacman o AUR/yay.
 
 ---
 
 ## Flujo objetivo
 
 1. Instalar **CachyOS mínimo** (BTRFS + Snapper, sin escritorio).
-2. Ejecutar **`omarchy-on-cachyos`** → Omarchy instala Hyprland, Waybar/Quickshell, terminales, Neovim, `herdr`, `mise-bin`, Node, Docker, UFW, LibreOffice, Noto, JetBrainsMono NF básica, `yay`, temas y keybinds.
+2. Ejecutar **`omarchy-on-cachyos`** → Omarchy instala Hyprland, Waybar/Quickshell, terminales, Neovim, `herdr`, `mise-bin`, Node, Docker, UFW, LibreOffice, **Obsidian**, **Google Chrome**, Noto, JetBrainsMono NF básica, `yay`, temas y keybinds.
 3. Ejecutar **Coffee-Dots** → solo la capa personal que Omarchy no trae.
 
 ---
@@ -52,7 +54,7 @@ Cada línea indica la fuente (`pacman`, `AUR`, `Flatpak`, `mise`, `npm`, `binfil
 
 ### Apps / fonts / system
 - [ ] `libreoffice-fresh` — Omarchy
-- [ ] `obsidian` — Omarchy (paquete pacman; no Flatpak duplicado)
+- [ ] `obsidian` — Omarchy (paquete pacman; no Flatpak)
 - [ ] `localsend`, `google-chrome` — Omarchy
 - [ ] `noto-fonts`, `noto-fonts-cjk-vf`, `noto-fonts-emoji` — Omarchy
 - [ ] `ttf-jetbrains-mono-nerd-basic` — Omarchy
@@ -63,57 +65,44 @@ Cada línea indica la fuente (`pacman`, `AUR`, `Flatpak`, `mise`, `npm`, `binfil
 - [ ] `~/.config/git`, `~/.config/herdr`, `~/.config/lazygit` — Omarchy
 - [ ] `~/.config/starship.toml`, `~/.config/tmux`, `~/.config/wireplumber`, `~/.config/xdg-desktop-portal` — Omarchy
 - [ ] `~/.config/autostart` — Omarchy (Coffee-Dots solo agrega Teams)
-- [ ] `~/.config/opencode` — Omarchy trae un default; Coffee-Dots lo reemplaza con backup si marcas el ítem de abajo
+- [ ] `~/.config/opencode` — Omarchy trae un default; Coffee-Dots lo reemplaza con backup
 
 ---
 
 ## 2. Coffee-Dots — capa personal
 
-### pacman extras
+### Extras: utilidades
 - [x] `zsh` — shell — pacman
 - [x] `alacritty` — terminal (se conserva el config de Omarchy) — pacman
-- [x] `zellij` — multiplexor — pacman
-- [x] `imv` — visor de imágenes — pacman
-- [x] `evince` — visor PDF — pacman
-- [x] `python` — Python — pacman
-- [x] `pavucontrol` — audio GUI — pacman
 - [x] `github-cli` — `gh` — pacman
-- [x] `flatpak` — Flatpak — pacman
-- [x] `zip`, `rsync`, `curl`, `wget` — utilidades — pacman
-- [x] `hunspell-en_us`, `hyphen-en`, `mythes-en`, `poppler-data` — docs — pacman
-- [x] `pipewire`, `pipewire-pulse` — audio (no-op si ya están) — pacman
+
+### Extras: lenguajes y runtimes
+- [x] `mise` tools — **Java 17/21/25, Node, Python 3.11, Go, fd, ripgrep** — mise
+- [ ] `python` del sistema — no se instala; mise Python 3.11 cubre desarrollo
+- [ ] `nodejs` del sistema — Omarchy ya lo trae
+- [ ] otros lenguajes (Ruby, .NET, Rust, etc.) — no se instalan
+
+### Extras: apps nativas (pacman)
+- [x] `chromium` — navegador — pacman
+- [x] `dbeaver` — DB client — pacman
+- [x] `intellij-idea-oss` — IDE Java — pacman
+- [x] `spotify-launcher` — Spotify — pacman
+
+### Extras: apps AUR (yay)
+- [x] `zen-browser-bin` — Zen — AUR
+- [x] `bitwarden-bin` — Bitwarden — AUR
+- [x] `postman-bin` — Postman — AUR
+- [x] `teams-for-linux-bin` — Teams — AUR
+- [x] `visual-studio-code-bin` — VS Code — AUR
+
+### Extras: fuentes
+- [x] `ttf-opensans` — fuente UI — pacman
 - [x] `ttf-jetbrains-mono-nerd` — solo si no hay Nerd Font — pacman
 
-### AUR
-- [x] `ttf-opensans` — fuente UI — AUR
-
-### Flatpak
-- [x] `app.zen_browser.zen` — Zen — Flatpak
-- [x] `com.bitwarden.desktop` — Bitwarden — Flatpak
-- [x] `com.getpostman.Postman` — Postman — Flatpak
-- [x] `com.github.IsmaelMartinez.teams_for_linux` — Teams — Flatpak
-- [x] `com.jetbrains.IntelliJ-IDEA-Community` — IntelliJ IDEA OSS — Flatpak
-- [x] `com.spotify.Client` — Spotify — Flatpak
-- [x] `com.visualstudio.code` — VS Code — Flatpak
-- [x] `io.dbeaver.DBeaverCommunity` — DBeaver — Flatpak
-- [x] `org.chromium.Chromium` — Chromium — Flatpak
-- [ ] `md.obsidian.Obsidian` — Omarchy ya instala `obsidian`; no duplicar
-- [ ] `dev.edfloreshz.CosmicTweaks`, `dev.edfloreshz.Calculator`, `io.github.cosmic_utils.camera` — COSMIC-only
-
-### mise personal (se suma a `/etc/mise/conf.d` de Omarchy)
-- [x] `fd@10.5.2` — find — mise
-- [x] `go@latest` — Go — mise
-- [x] `java@21` — JDK 21 — mise
-- [x] `java@17` — JDK 17 — mise
-- [x] `java@25` — JDK 25 (jdtls wrapper) — mise
-- [x] `node@latest` — Node.js — mise
-- [x] `python@3.11` — Python — mise
-- [x] `ripgrep@16.0.0` — grep — mise
-
-### npm global
+### Extras: npm
 - [x] `@colbymchenry/codegraph` — CodeGraph MCP/index — npm
 
-### Binarios locales
+### Extras: binarios
 - [x] `gga` + `config/gga/lib` — code review CLI — binfile
 - [x] `pipewire-watchdog` — audio watchdog — binfile
 - [x] `omarchy-games-retro-cores`, `omarchy-games-retro-install`, `omarchy-install-docker-dbs`, `omarchy-install-vscode` — helpers — binfile
@@ -121,13 +110,13 @@ Cada línea indica la fuente (`pacman`, `AUR`, `Flatpak`, `mise`, `npm`, `binfil
 - [ ] `engram` — binario externo — manual
 - [ ] `herdr` — Omarchy ya lo instala
 
-### Configs personales
+### Extras: configs personales
 - [x] `config/zsh` → `~/.config/zsh` (`ZDOTDIR`) — symlink
 - [x] `config/nvim` → `~/.config/nvim` — symlink (reemplaza el config de `omarchy-nvim`)
 - [x] `config/mise` → `~/.config/mise` — symlink (user-level; se mergea con `/etc/mise/conf.d`)
 - [x] `config/fastfetch` → `~/.config/fastfetch` — symlink
-- [x] `config/zellij` → `~/.config/zellij` — symlink
-- [x] `config/imv` → `~/.config/imv` — symlink
+- [x] `config/zellij` → `~/.config/zellij` — symlink *(opcional: no se instala zellij)*
+- [x] `config/imv` → `~/.config/imv` — symlink *(opcional: no se instala imv)*
 - [x] `config/gga` → `~/.config/gga` — symlink
 - [x] `config/opencode/opencode.json`, `AGENTS.md`, `tui.jsonc`, `cli.json`, `.gentle-ai-default-agent.json`, `skills/`, `commands/`, `plugins/`, `bin/` — symlink (reemplaza el config de Omarchy con backup)
 - [x] `config/systemd/user/pipewire-watchdog.*` — file-by-file
@@ -166,6 +155,7 @@ Cada línea indica la fuente (`pacman`, `AUR`, `Flatpak`, `mise`, `npm`, `binfil
 - [ ] Google Chrome for Testing — dependencia de tests Angular — instalar si hace falta
 - [ ] `~/Work/Repositorios` — repos — clonar
 - [ ] Theme / keybinds / fonts — Omarchy
+- [ ] Flatpak — **no se usa**
 
 ---
 
@@ -181,7 +171,7 @@ bash install.sh --only packages,configs
 | Module | What it does | Check |
 |---|---|---|
 | `00-preflight` | Arch/Omarchy detection, directories | ✅ |
-| `10-packages` | pacman/AUR/Flatpak (Omarchy ya instalado = no-op) | ✅ |
+| `10-packages` | pacman/AUR native apps (Omarchy ya instalado = no-op) | ✅ |
 | `20-configs` | symlinks, binfiles, systemd, autostart, zsh login | ✅ |
 | `30-ai` | mise, npm, opencode/gga/herdr | ✅ |
 | `40-services` | pipewire-watchdog timer | ✅ |
@@ -195,4 +185,5 @@ bash install.sh --only packages,configs
 - Omarchy ships an `opencode.json`; Coffee-Dots overrides it and keeps a `.bak`.
 - Omarchy owns `alacritty`, `btop`, `git`, `ghostty`, `herdr`, `hypr`, `rofi` configs; Coffee-Dots skips them.
 - Theme is omitted: Omarchy manages its own themes.
+- No Flatpak: every app is pacman or AUR.
 - The installer has not been run end-to-end on a real CachyOS + Omarchy machine yet.
