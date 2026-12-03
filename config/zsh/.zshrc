@@ -20,6 +20,8 @@ else
   export VISUAL="nvim"
 fi
 export EDITOR="nvim"
+# fastfetch and some Omarchy helpers call omarchy-* binaries that expect this.
+export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
 if command -v zen >/dev/null 2>&1; then
   export BROWSER="zen"
 elif command -v zen-browser >/dev/null 2>&1; then
