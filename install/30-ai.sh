@@ -14,6 +14,8 @@ install_mise_tools() {
   fi
   if [ -f "$CONFIG_DIR/mise/config.toml" ]; then
     as_user zsh -lc 'mise install' || warn "mise install reported errors"
+    # Neovim's Java config registers JDK 17/21/25 and runs jdtls with 25.
+    as_user zsh -lc 'mise install java@17 java@25' || warn "mise JDK 17/25 install reported errors"
     ok "mise tools installed"
   else
     warn "No ~/.config/mise/config.toml; skipping mise install"
