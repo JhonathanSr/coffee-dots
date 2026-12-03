@@ -12,8 +12,6 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 # herdr, mise-bin, Node, Docker, LibreOffice, Noto, JetBrainsMono NF basic.
 OFFICIAL_PACKAGES=(
   zsh
-  alacritty
-  github-cli
   intellij-idea-oss
   spotify-launcher
   dbeaver

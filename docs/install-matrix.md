@@ -43,7 +43,7 @@ Cada línea indica la fuente (`pacman`, `AUR`, `mise`, `npm`, `binfile`, `symlin
 - [ ] `nvim` + `omarchy-nvim` — Omarchy (Coffee-Dots reemplaza solo `~/.config/nvim`)
 - [ ] `herdr` — Omarchy (Coffee-Dots no toca su config)
 - [ ] `btop`, `fastfetch`, `eza`, `bat`, `fzf`, `ripgrep`, `fd`, `zoxide` — Omarchy
-- [ ] `lazygit`, `tmux`, `starship`, `foot` — Omarchy
+- [ ] `lazygit`, `tmux`, `starship`, `foot`, `ghostty` — Omarchy
 
 ### Runtime / dev
 - [ ] `mise-bin` — Omarchy (Coffee-Dots solo agrega `~/.config/mise/config.toml`)
@@ -73,8 +73,8 @@ Cada línea indica la fuente (`pacman`, `AUR`, `mise`, `npm`, `binfile`, `symlin
 
 ### Extras: utilidades
 - [x] `zsh` — shell — pacman
-- [x] `alacritty` — terminal (se conserva el config de Omarchy) — pacman
-- [x] `github-cli` — `gh` — pacman
+
+> Terminal: **Ghostty** (lo trae Omarchy). No se instala Alacritty.
 
 ### Extras: lenguajes y runtimes
 - [x] `mise` tools — **Java 17/21/25, Node, Python 3.11, Go, fd, ripgrep** — mise
