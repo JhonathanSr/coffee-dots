@@ -52,7 +52,9 @@ install_zap() {
     return 0
   fi
   step "Installing zap"
-  as_user bash -c 'zsh <(curl -s https://raw.githubusercontent.com/zap-zsh/zap/master/install.zsh) --keep'
+  # -f: do not source .zshenv/.zshrc. When this runs, ~/.config/zsh may not
+  # exist yet, and a regular zsh startup aborts on the missing .zshrc.
+  as_user bash -c 'zsh -f <(curl -s https://raw.githubusercontent.com/zap-zsh/zap/master/install.zsh) --keep'
   ok "zap installed"
 }
 

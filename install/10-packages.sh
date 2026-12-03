@@ -12,6 +12,9 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 # herdr, mise-bin, Node, Docker, LibreOffice and all fonts.
 OFFICIAL_PACKAGES=(
   zsh
+  # Explicit provider for intellij-idea-oss; otherwise pacman asks
+  # "There are 2 providers available for java-environment-openjdk=21".
+  jdk21-openjdk
   intellij-idea-oss
   spotify-launcher
   dbeaver
